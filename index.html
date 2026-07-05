@@ -9,7 +9,7 @@
         body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 10px; }
         .diagnostic-container { max-width: 500px; margin: 20px auto; background: var(--duo-card); border-radius: 24px; border: 3px solid #e5e5e5; padding: 25px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); text-align: center; box-sizing: border-box; }
         .progress-bar { width: 100%; background: #e5e5e5; height: 12px; border-radius: 6px; margin-bottom: 20px; overflow: hidden; }
-        .progress-fill { height: 100%; background: var(--duo-blue); width: 0%; transition: 0.3s; }
+        .progress-fill { height: 100%; background: var(--duo-blue); width: 25%; transition: 0.3s; }
         .section-title { color: #3c3c3c; font-size: 20px; margin-bottom: 15px; font-weight: bold; line-height: 1.5; }
         .skill-badge { display: inline-block; padding: 6px 16px; border-radius: 12px; font-weight: bold; margin-bottom: 15px; color: white; }
         .bg-reading { background: #ff4b4b; } .bg-writing { background: #1cb0f6; } .bg-listening { background: #a600ff; } .bg-speaking { background: #ff9600; }
@@ -97,12 +97,11 @@
 </div>
 
 <script>
-    // بنك بيانات الاختبار التشخيصي المقترح والمثبت لعدم التعديل
     const DB = {
         reading: {
-            text: "يَسْتَيْقِظُ العُصْفُورُ الصَّغِيرُ مَعَ شُرُوقِ الشَّمْسِ، فَيَطِيرُ فَوْقَ الأَشْجَارِ البَاسِقَةِ بَحْثًا عَنْ طَعَامِهِ. يَتَعَاوَنُ العُصْفُورُ مَعَ أَصْدِقَائِهِ لِبِنَاءِ عُشٍّ دَافِئٍ يَحْمِيهِمْ مِنَ المَطَرِ، وَيَظَلُّ يَشْدُو بِأَجْمَلِ الأَلْحَانِ لِيَنْشُرَ الفَرَحَ فِي الأَرْجَاءِ.",
+            text: "يَسْتَيْقِظُ العُصْفُورُ الصَّغِيرُ مَعَ شُرُوقِ الشَّمْسِ، فَيَطِيرُ فَوْقَ الأَشْجَارِ البَاسِقَةِ بَحْثًا عَنْ طَعَامِهِ. يَتَعَاوَنُ العُصْفُورُ مَعَ أَصْدِقَائِهِ لِبِنَاءِ عُشٍّ دَافِئٍ يَحْمِيهِمْ مِنَ Mالَمَطَرِ، وَيَظَلُّ يَشْدُو بِأَجْمَلِ الأَلْحَانِ لِيَنْشُرَ الفَرَحَ فِي الأَرْجَاءِ.",
             questions: [
-                { q: "مَتَى يَسْتَيْقِظُ العُصْفُورُ؟", options: ["عِنْدَ الظُّهْرِ", "مَعَ شُرُوقِ الشَّمْسِ", "فِي المَسَاءِ"], correct: 1 },
+                { q: "مَتَى يَسْتَيْقِظُ العُصْفُورُ؟", options: ["عِنْدَ الظُّهْرِ", "مَعَ شُرُوقِ الشَّمْسِ", "فِي Mالمَسَاءِ"], correct: 1 },
                 { q: "لِمَاذَا يَتَعَاوَنُ العُصْفُورُ مَعَ أَصْدِقَائِهِ؟", options: ["لِلَّعِبِ وَالمَرَحِ", "لِلْإِخْتِبَاءِ مِنَ الصَّيَّادِ", "لِبِنَاءِ عُشٍّ دَافِئٍ"], correct: 2 }
             ]
         },
@@ -118,7 +117,7 @@
             text_to_speak: "كان هناك مزرعة كبيرة فيها أشجار مانجو وتفاح كثيرة. وفي أحد الأيام، تعاون الفلاح مع أبنائه لجمع الثمار الناضجة ووضعها في سلال خشبية لبيعها في السوق القريب.",
             questions: [
                 { q: "مَا هِيَ أَنْوَاعُ الأَشْجَارِ الَّتِي ذُكِرَتْ فِي النَّصِّ؟", options: ["نَخِيلٌ وَعِنَبٌ", "مَانْجُو وَتُفَّاحٍ", "لَيْمُونٌ وَبُرْتُقَالٌ"], correct: 1 },
-                { q: "أَيْنَ سَيَبِيعُ الفَلَّاحُ الثِّمَارَ؟", options: ["فِي السُّوقِ القَرِيبِ", "لِجِيرَانِهِ فِي المَزْرَعَةِ", "فِي دُكَّانِ الحَيِّ"], correct: 0 }
+                { q: "أَيْنَ سَيَبِيعُ الفَلَّاحُ الثِّمَارَ؟", options: ["فِي السُّوقِ القَرِيبِ", "لِجِيرَانِهِ فِي Mالمَزْرَعَةِ", "فِي دُكَّانِ الحَيِّ"], correct: 0 }
             ]
         }
     };
@@ -128,11 +127,13 @@
     let currentReadingQ = 0, currentListeningQ = 0;
     let audioPlayCount = 0;
 
-    // تشغيل وإعداد الجلسة اللحظية
     window.onload = () => {
         document.getElementById("progressFill").style.width = "25%";
         document.getElementById("readingTextDisplay").innerText = DB.reading.text;
-        readingInterval = setInterval(() => { readingSeconds++; document.getElementById("readingTimer").innerText = `الوقت المستغرق: ${readingSeconds} ثانية`; }, 1000);
+        readingInterval = setInterval(() => { 
+            readingSeconds++; 
+            document.getElementById("readingTimer").innerText = "الوقت المستغرق: " + readingSeconds + " ثانية"; 
+        }, 1000);
     };
 
     function cleanArabic(text) {
@@ -140,7 +141,6 @@
         return text.replace(/[\u064B-\u0652]/g, "").replace(/[أإآا]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[.,\/#!$%\^&\*;:{}=\-_`~()""«»]/g,"").replace(/\s+/g, " ").trim();
     }
 
-    // 1. منطق القراءة والفهم القرائي
     function finishReadingAndShowQuestions() {
         clearInterval(readingInterval);
         document.getElementById("finishReadingBtn").style.display = "none";
@@ -156,7 +156,6 @@
             qData.options.forEach((opt, idx) => { html += `<button class="option-btn" onclick="submitReadingAnswer(${idx})">${opt}</button>`; });
             document.getElementById("readingOptionsContainer").innerHTML = html;
         } else {
-            // الانتقال للإملاء
             document.getElementById("panel1").classList.remove("active");
             document.getElementById("panel2").classList.add("active");
             document.getElementById("progressFill").style.width = "50%";
@@ -169,7 +168,6 @@
         loadReadingQuestion();
     }
 
-    // 2. منطق الإملاء
     function playDictation() {
         window.speechSynthesis.cancel();
         let msg = new SpeechSynthesisUtterance(DB.dictation.text_to_speak);
@@ -179,21 +177,17 @@
     function evaluateDictation() {
         let userText = cleanArabic(document.getElementById("dictationInput").value);
         let targetText = cleanArabic(DB.dictation.clean_text);
-        
         let matches = 0;
         let targetWords = targetText.split(" ");
         targetWords.forEach(w => { if(userText.includes(w)) matches++; });
-        
         scores.dictation = Math.round((matches / targetWords.length) * 25);
         
-        // الانتقال للتحدث
         document.getElementById("panel2").classList.remove("active");
         document.getElementById("panel3").classList.add("active");
         document.getElementById("progressFill").style.width = "75%";
         document.getElementById("speakingPrompt").innerText = DB.speaking.prompt;
     }
 
-    // 3. مهارة التحدث
     let isSpeakingRecord = false, speakingRecognition;
     function runSpeakingSpeech() {
         window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -225,81 +219,4 @@
     }
 
     function goToListeningPanel() {
-        document.getElementById("panel3").classList.remove("active");
-        document.getElementById("panel4").classList.add("active");
-        document.getElementById("progressFill").style.width = "90%";
-    }
-
-    // 4. مهارة الاستماع (تفعيل حظر التشغيل بعد مرتين)
-    function playListeningAudio() {
-        if(audioPlayCount < 2) {
-            audioPlayCount++;
-            document.getElementById("playCount").innerText = audioPlayCount;
-            window.speechSynthesis.cancel();
-            let msg = new SpeechSynthesisUtterance(DB.listening.text_to_speak);
-            msg.lang = "ar-EG"; msg.rate = 0.8;
-            
-            msg.onend = () => {
-                if(audioPlayCount >= 2) {
-                    document.getElementById("listeningAudioBtn").disabled = true;
-                    document.getElementById("listeningAudioBtn").innerText = "🔒 تم قفل الاستماع (استهلكت المحاولات)";
-                }
-                document.getElementById("listeningQuestionsBox").style.display = "block";
-                loadListeningQuestion();
-            };
-            window.speechSynthesis.speak(msg);
-        }
-    }
-
-    function loadListeningQuestion() {
-        if(currentListeningQ < DB.listening.questions.length) {
-            let qData = DB.listening.questions[currentListeningQ];
-            document.getElementById("listeningQTitle").innerText = qData.q;
-            let html = "";
-            qData.options.forEach((opt, idx) => { html += `<button class="option-btn" onclick="submitListeningAnswer(${idx})">${opt}</button>`; });
-            document.getElementById("listeningOptionsContainer").innerHTML = html;
-        } else {
-            showFinalReport();
-        }
-    }
-
-    function submitListeningAnswer(selectedIdx) {
-        if(selectedIdx === DB.listening.questions[currentListeningQ].correct) { scores.listening += 12.5; }
-        currentListeningQ++;
-        loadListeningQuestion();
-    }
-
-    // 5. محرك التقارير النهائي والتوجيه الموجه
-    function showFinalReport() {
-        document.getElementById("panel4").classList.remove("active");
-        document.getElementById("panelResult").classList.add("active");
-        document.getElementById("progressFill").style.width = "100%";
-
-        document.getElementById("scoreReading").innerText = scores.reading + " / 25";
-        document.getElementById("scoreWriting").innerText = scores.dictation + " / 25";
-        document.getElementById("scoreSpeaking").innerText = scores.speaking + " / 25";
-        document.getElementById("scoreListening").innerText = scores.listening + " / 25";
-
-        let totalWords = DB.reading.text.split(" ").length;
-        let wpm = Math.round((totalWords / readingSeconds) * 60);
-        document.getElementById("readingSpeedReport").innerText = ⏱️ سرعة القراءة المقاسة: ${wpm} كلمة في الدقيقة (معدل الوقت الكلي: ${readingSeconds} ثانية).;
-
-        let skills = [
-            { name: "القراءة والطلاقة اللغوية", score: scores.reading, key: "reading" },
-            { name: "الكتابة والتهجئة الإملائية", score: scores.dictation, key: "dictation" },
-            { name: "التحدث والتعبير الشفهي", score: scores.speaking, key: "speaking" },
-            { name: "الاستماع والاستيعاب السمعي", score: scores.listening, key: "listening" }
-        ];
-        skills.sort((a,b) => a.score - b.score);
-        let weakest = skills[0];
-
-        let rec = document.getElementById("recommendationText");
-        if(weakest.score >= 22) {
-            rec.innerHTML = "🌟 <b>التوجيه اللغوي الذكي:</b> تميز مبهر! مستويات الطالب متوازنة وممتازة في الكفايات اللغوية الأربعة، وسيتم فتح مسار الإثراء والتحديات العليا.";
-        } else {
-            rec.innerHTML = `🎯 <b>مسار التعلم الموجه آلياً:</b><br>رصد المحرك الفجوة الكبرى في مهارة <b>(${weakest.name})</b> بسكور الأقل (${weakest.score}/25).<br>🔄 <b>التوجيه المخصص:</b> تم قفل الهاتف وتوجيه الخطة التدريبية القادمة لتركز بنسبة 70% على فجوة هذه المهارة لضمان استعادة الكفاءة.`;
-        }
-    }
-</script>
-</body>
-</html>
+        document.getElementById("panel3").
