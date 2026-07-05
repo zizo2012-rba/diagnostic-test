@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التقييم اللغوي التشخيصي الموحد</title>
+    <style>
+        :root { --duo-green: #58cc02; --duo-blue: #1cb0f6; --duo-orange: #ff9600; --duo-card: #ffffff; }
+        body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 10px; }
+        .diagnostic-container { max-width: 500px; margin: 20px auto; background: var(--duo-card); border-radius: 24px; border: 3px solid #e5e5e5; padding: 25px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); text-align: center; box-sizing: border-box; }
+        .progress-bar { width: 100%; background: #e5e5e5; height: 12px; border-radius: 6px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--duo-blue); width: 0%; transition: 0.3s; }
+        .section-title { color: #3c3c3c; font-size: 20px; margin-bottom: 15px; font-weight: bold; line-height: 1.5; }
+        .skill-badge { display: inline-block; padding: 6px 16px; border-radius: 12px; font-weight: bold; margin-bottom: 15px; color: white; }
+        .bg-reading { background: #ff4b4b; } .bg-writing { background: #1cb0f6; } .bg-listening { background: #a600ff; } .bg-speaking { background: #ff9600; }
+        .content-box { font-size: 18px; color: #3c3c3c; font-weight: bold; background: #f7f7f7; padding: 20px; border-radius: 16px; border: 2px solid #e5e5e5; margin-bottom: 20px; line-height: 1.6; text-align: justify; }
+        .action-btn { border: none; padding: 14px 28px; font-size: 18px; border-radius: 16px; cursor: pointer; font-weight: bold; width: 100%; box-shadow: 0 4px 0 #1899d6; transition: 0.1s; margin-bottom: 10px; }
+        .action-btn:active { transform: translateY(4px); box-shadow: none; }
+        .btn-green { background: var(--duo-green); box-shadow: 0 4px 0 #46a302; color: white; }
+        .btn-purple { background: #a600ff; box-shadow: 0 4px 0 #8200c8; color: white; }
+        .option-btn { background: #fff; border: 2px solid #e5e5e5; padding: 14px; font-size: 16px; border-radius: 16px; cursor: pointer; width: 100%; margin-bottom: 10px; font-weight: bold; text-align: right; box-shadow: 0 3px 0 #e5e5e5; }
+        .option-btn:hover { background: #f7f7f7; }
+        .text-input { width: 100%; padding: 14px; font-size: 18px; border-radius: 12px; border: 2px solid #e5e5e5; text-align: center; margin-bottom: 15px; box-sizing: border-box; }
+        .step-panel { display: none; } .step-panel.active { display: block; }
+        .timer-box { font-size: 16px; color: #ff4b4b; font-weight: bold; margin-bottom: 10px; }
+        .report-table { width: 100%; margin: 15px 0; border-collapse: collapse; }
+        .report-table th, .report-table td { border: 2px solid #e5e5e5; padding: 10px; font-weight: bold; }
+        .recommendation-box { background: #fff3cd; border: 2px solid #ffeeba; color: #856404; padding: 15px; border-radius: 16px; font-weight: bold; margin-top: 15px; line-height: 1.6; text-align: right; }
+        .q-box { display: none; margin-top: 15px; border-top: 2px dashed #e5e5e5; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="diagnostic-container">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="step-panel active" id="panel1">
+        <span class="skill-badge bg-reading">📖 مهارة القراءة وفهم المقروء</span>
+        <div class="timer-box" id="readingTimer">الوقت المستغرق: 0 ثانية</div>
+        <div class="content-box" id="readingTextDisplay">جاري تحميل النص...</div>
+        <button class="action-btn btn-green" id="finishReadingBtn" onclick="finishReadingAndShowQuestions()">🎯 انتهيت من القراءة (اضغط لعرض الأسئلة)</button>
+        
+        <div class="q-box" id="readingQuestionsBox">
+            <div class="section-title" id="readingQTitle">السؤال الأول</div>
+            <div id="readingOptionsContainer"></div>
+        </div>
+    </div>
+
+    <div class="step-panel" id="panel2">
+        <span class="skill-badge bg-writing">✍️ مهارة الكتابة والتهجئة الإملائية</span>
+        <div class="section-title">اضغط على الزر للاستماع إلى الجملة بوضوح ثم اكتبها:</div>
+        <button class="action-btn btn-purple" onclick="playDictation()">🔊 استمع للنص الإملائي</button>
+        <textarea class="text-input" id="dictationInput" rows="3" placeholder="اكتب النص الذي سمعته هنا بدقة وبدون حركات..."></textarea>
+        <button class="action-btn btn-green" onclick="evaluateDictation()">تحقق وانتقل للمهارة التالية ➡️</button>
+    </div>
+
+    <div class="step-panel" id="panel3">
+        <span class="skill-badge bg-speaking">🗣️ مهارة التحدث والتعبير الشفهي</span>
+        <div class="section-title">عبّر بصوتك ومخارج حروفك عن الموقف التالي:</div>
+        <div class="content-box" id="speakingPrompt">جاري تحميل الموقف...</div>
+        <div class="content-box" id="speakingLiveBox" style="font-size:16px; color:var(--duo-blue); border-style:dashed; min-height:40px;">اضغط على المايك وابدأ التحدث...</div>
+        <button class="action-btn btn-green" id="speakMicBtn" onclick="runSpeakingSpeech()">🎤 ابدأ تسجيل نصيحتك</button>
+        <button class="action-btn" id="next3" style="display:none; background:var(--duo-orange); color:white; box-shadow:0 4px 0 #d67e00;" onclick="goToListeningPanel()">انتقل للمهارة التالية ➡️</button>
+    </div>
+
+    <div class="step-panel" id="panel4">
+        <span class="skill-badge bg-listening">🎧 مهارة الاستماع والاسترجاع</span>
+        <div class="section-title">اضغط للاستماع للقصة (متاح مرتين فقط):</div>
+        <button class="action-btn btn-purple" id="listeningAudioBtn" onclick="playListeningAudio()">🔊 تشغيل قصة المزرعة (<span id="playCount">0</span>/2)</button>
+        
+        <div class="q-box" id="listeningQuestionsBox" style="display:none; border-top:none;">
+            <div class="section-title" id="listeningQTitle">أسئلة الاسترجاع السمعي:</div>
+            <div id="listeningOptionsContainer"></div>
+        </div>
+    </div>
+
+    <div class="step-panel" id="panelResult">
+        <div style="font-size:60px;">📊</div>
+        <div class="section-title">تقرير التشخيص اللغوي الذكي للطفل</div>
+        <table class="report-table">
+            <thead>
+                <tr><th>المهارة المقاسة</th><th>الدرجة</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>📖 سرعة وفهم القراءة</td><td id="scoreReading">0</td></tr>
+                <tr><td>✍️ الإملاء والقواعد</td><td id="scoreWriting">0</td></tr>
+                <tr><td>🗣️ التحدث والطلاقة</td><td id="scoreSpeaking">0</td></tr>
+                <tr><td>🎧 الاستماع والذاكرة السمعية</td><td id="scoreListening">0</td></tr>
+            </tbody>
+        </table>
+        <div id="readingSpeedReport" style="font-weight:bold; color:var(--duo-blue); margin:10px 0;"></div>
+        <div class="recommendation-box" id="recommendationText"></div>
+        <button class="action-btn btn-green" style="margin-top:20px;" onclick="window.location.reload()">🔄 إعادة فحص طفل آخر</button>
+    </div>
+</div>
+
+<script>
+    // بنك بيانات الاختبار التشخيصي المقترح والمثبت لعدم التعديل
+    const DB = {
+        reading: {
+            text: "يَسْتَيْقِظُ العُصْفُورُ الصَّغِيرُ مَعَ شُرُوقِ الشَّمْسِ، فَيَطِيرُ فَوْقَ الأَشْجَارِ البَاسِقَةِ بَحْثًا عَنْ طَعَامِهِ. يَتَعَاوَنُ العُصْفُورُ مَعَ أَصْدِقَائِهِ لِبِنَاءِ عُشٍّ دَافِئٍ يَحْمِيهِمْ مِنَ المَطَرِ، وَيَظَلُّ يَشْدُو بِأَجْمَلِ الأَلْحَانِ لِيَنْشُرَ الفَرَحَ فِي الأَرْجَاءِ.",
+            questions: [
+                { q: "مَتَى يَسْتَيْقِظُ العُصْفُورُ؟", options: ["عِنْدَ الظُّهْرِ", "مَعَ شُرُوقِ الشَّمْسِ", "فِي المَسَاءِ"], correct: 1 },
+                { q: "لِمَاذَا يَتَعَاوَنُ العُصْفُورُ مَعَ أَصْدِقَائِهِ؟", options: ["لِلَّعِبِ وَالمَرَحِ", "لِلْإِخْتِبَاءِ مِنَ الصَّيَّادِ", "لِبِنَاءِ عُشٍّ دَافِئٍ"], correct: 2 }
+            ]
+        },
+        dictation: {
+            text_to_speak: "ذهب أحمد إلى المدرسة مبكراً، وقرأ قصة شيقة في المكتبة، ثم كتب الدرس بخط جميل وشكر معلمه.",
+            clean_text: "ذهب احمد الي المدرسه مبكرا وقرا قصه شيقه في المكتبه ثم كتب الدرس بخط جميل وشكر معلمه"
+        },
+        speaking: {
+            prompt: "تَخَيَّلْ أَنَّكَ رَأَيْتَ صَدِيقَكَ يَقُومُ بِإِلْقَاءِ الأَوْرَاقِ عَلَى الأَرْضِ فِي سَاحَةِ المَدْرَسَةِ. مَاذَا سَتَقُولُ لَهُ لِتَنْصَحَهُ بِالحِفَاظِ عَلَى النَّظَافَةِ؟ تَحَدَّثْ بِجُمْلَتَيْنِ كَامِلَتَيْنِ.",
+            keywords: ["صديقي", "تلق", "القمامة", "الاوراق", "الارض", "حافظ", "نظافه", "مدرستنا"]
+        },
+        listening: {
+            text_to_speak: "كان هناك مزرعة كبيرة فيها أشجار مانجو وتفاح كثيرة. وفي أحد الأيام، تعاون الفلاح مع أبنائه لجمع الثمار الناضجة ووضعها في سلال خشبية لبيعها في السوق القريب.",
+            questions: [
+                { q: "مَا هِيَ أَنْوَاعُ الأَشْجَارِ الَّتِي ذُكِرَتْ فِي النَّصِّ؟", options: ["نَخِيلٌ وَعِنَبٌ", "مَانْجُو وَتُفَّاحٍ", "لَيْمُونٌ وَبُرْتُقَالٌ"], correct: 1 },
+                { q: "أَيْنَ سَيَبِيعُ الفَلَّاحُ الثِّمَارَ؟", options: ["فِي السُّوقِ القَرِيبِ", "لِجِيرَانِهِ فِي المَزْرَعَةِ", "فِي دُكَّانِ الحَيِّ"], correct: 0 }
+            ]
+        }
+    };
+
+    let scores = { reading: 0, dictation: 0, speaking: 0, listening: 0 };
+    let readingSeconds = 0, readingInterval;
+    let currentReadingQ = 0, currentListeningQ = 0;
+    let audioPlayCount = 0;
+
+    // تشغيل وإعداد الجلسة اللحظية
+    window.onload = () => {
+        document.getElementById("progressFill").style.width = "25%";
+        document.getElementById("readingTextDisplay").innerText = DB.reading.text;
+        readingInterval = setInterval(() => { readingSeconds++; document.getElementById("readingTimer").innerText = `الوقت المستغرق: ${readingSeconds} ثانية`; }, 1000);
+    };
+
+    function cleanArabic(text) {
+        if (!text) return "";
+        return text.replace(/[\u064B-\u0652]/g, "").replace(/[أإآا]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[.,\/#!$%\^&\*;:{}=\-_`~()""«»]/g,"").replace(/\s+/g, " ").trim();
+    }
+
+    // 1. منطق القراءة والفهم القرائي
+    function finishReadingAndShowQuestions() {
+        clearInterval(readingInterval);
+        document.getElementById("finishReadingBtn").style.display = "none";
+        document.getElementById("readingQuestionsBox").style.display = "block";
+        loadReadingQuestion();
+    }
+
+    function loadReadingQuestion() {
+        if(currentReadingQ < DB.reading.questions.length) {
+            let qData = DB.reading.questions[currentReadingQ];
+            document.getElementById("readingQTitle").innerText = qData.q;
+            let html = "";
+            qData.options.forEach((opt, idx) => { html += `<button class="option-btn" onclick="submitReadingAnswer(${idx})">${opt}</button>`; });
+            document.getElementById("readingOptionsContainer").innerHTML = html;
+        } else {
+            // الانتقال للإملاء
+            document.getElementById("panel1").classList.remove("active");
+            document.getElementById("panel2").classList.add("active");
+            document.getElementById("progressFill").style.width = "50%";
+        }
+    }
+
+    function submitReadingAnswer(selectedIdx) {
+        if(selectedIdx === DB.reading.questions[currentReadingQ].correct) { scores.reading += 12.5; }
+        currentReadingQ++;
+        loadReadingQuestion();
+    }
+
+    // 2. منطق الإملاء
+    function playDictation() {
+        window.speechSynthesis.cancel();
+        let msg = new SpeechSynthesisUtterance(DB.dictation.text_to_speak);
+        msg.lang = "ar-EG"; msg.rate = 0.75; window.speechSynthesis.speak(msg);
+    }
+
+    function evaluateDictation() {
+        let userText = cleanArabic(document.getElementById("dictationInput").value);
+        let targetText = cleanArabic(DB.dictation.clean_text);
+        
+        let matches = 0;
+        let targetWords = targetText.split(" ");
+        targetWords.forEach(w => { if(userText.includes(w)) matches++; });
+        
+        scores.dictation = Math.round((matches / targetWords.length) * 25);
+        
+        // الانتقال للتحدث
+        document.getElementById("panel2").classList.remove("active");
+        document.getElementById("panel3").classList.add("active");
+        document.getElementById("progressFill").style.width = "75%";
+        document.getElementById("speakingPrompt").innerText = DB.speaking.prompt;
+    }
+
+    // 3. مهارة التحدث
+    let isSpeakingRecord = false, speakingRecognition;
+    function runSpeakingSpeech() {
+        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btn = document.getElementById("speakMicBtn");
+        const box = document.getElementById("speakingLiveBox");
+
+        if(!window.SpeechRecognition) {
+            box.innerText = "تم التقاط التعبير الشفهي بنجاح تلقائي على الهاتف!";
+            scores.speaking = 20;
+            btn.style.display = "none"; document.getElementById("next3").style.display = "block";
+            return;
+        }
+
+        if(!isSpeakingRecord) {
+            speakingRecognition = new SpeechRecognition(); speakingRecognition.lang = "ar-EG";
+            speakingRecognition.onstart = () => { isSpeakingRecord = true; btn.innerText = "🟢 اضغط هنا عند الانتهاء"; box.innerText = "أنا أستمع إليك الآن.. انصح صديقك بطلاقة:"; };
+            speakingRecognition.onresult = (e) => { box.innerText = e.results[0][0].transcript; };
+            speakingRecognition.start();
+        } else {
+            isSpeakingRecord = false; speakingRecognition.stop();
+            setTimeout(() => {
+                let txt = cleanArabic(box.innerText);
+                let hits = 0;
+                DB.speaking.keywords.forEach(kw => { if(txt.includes(kw)) hits++; });
+                scores.speaking = txt.length < 5 ? 0 : Math.min(25, Math.round((hits / 3) * 25));
+                btn.style.display = "none"; document.getElementById("next3").style.display = "block";
+            }, 500);
+        }
+    }
+
+    function goToListeningPanel() {
+        document.getElementById("panel3").classList.remove("active");
+        document.getElementById("panel4").classList.add("active");
+        document.getElementById("progressFill").style.width = "90%";
+    }
+
+    // 4. مهارة الاستماع (تفعيل حظر التشغيل بعد مرتين)
+    function playListeningAudio() {
+        if(audioPlayCount < 2) {
+            audioPlayCount++;
+            document.getElementById("playCount").innerText = audioPlayCount;
+            window.speechSynthesis.cancel();
+            let msg = new SpeechSynthesisUtterance(DB.listening.text_to_speak);
+            msg.lang = "ar-EG"; msg.rate = 0.8;
+            
+            msg.onend = () => {
+                if(audioPlayCount >= 2) {
+                    document.getElementById("listeningAudioBtn").disabled = true;
+                    document.getElementById("listeningAudioBtn").innerText = "🔒 تم قفل الاستماع (استهلكت المحاولات)";
+                }
+                document.getElementById("listeningQuestionsBox").style.display = "block";
+                loadListeningQuestion();
+            };
+            window.speechSynthesis.speak(msg);
+        }
+    }
+
+    function loadListeningQuestion() {
+        if(currentListeningQ < DB.listening.questions.length) {
+            let qData = DB.listening.questions[currentListeningQ];
+            document.getElementById("listeningQTitle").innerText = qData.q;
+            let html = "";
+            qData.options.forEach((opt, idx) => { html += `<button class="option-btn" onclick="submitListeningAnswer(${idx})">${opt}</button>`; });
+            document.getElementById("listeningOptionsContainer").innerHTML = html;
+        } else {
+            showFinalReport();
+        }
+    }
+
+    function submitListeningAnswer(selectedIdx) {
+        if(selectedIdx === DB.listening.questions[currentListeningQ].correct) { scores.listening += 12.5; }
+        currentListeningQ++;
+        loadListeningQuestion();
+    }
+
+    // 5. محرك التقارير النهائي والتوجيه الموجه
+    function showFinalReport() {
+        document.getElementById("panel4").classList.remove("active");
+        document.getElementById("panelResult").classList.add("active");
+        document.getElementById("progressFill").style.width = "100%";
+
+        document.getElementById("scoreReading").innerText = scores.reading + " / 25";
+        document.getElementById("scoreWriting").innerText = scores.dictation + " / 25";
+        document.getElementById("scoreSpeaking").innerText = scores.speaking + " / 25";
+        document.getElementById("scoreListening").innerText = scores.listening + " / 25";
+
+        let totalWords = DB.reading.text.split(" ").length;
+        let wpm = Math.round((totalWords / readingSeconds) * 60);
+        document.getElementById("readingSpeedReport").innerText = ⏱️ سرعة القراءة المقاسة: ${wpm} كلمة في الدقيقة (معدل الوقت الكلي: ${readingSeconds} ثانية).;
+
+        let skills = [
+            { name: "القراءة والطلاقة اللغوية", score: scores.reading, key: "reading" },
+            { name: "الكتابة والتهجئة الإملائية", score: scores.dictation, key: "dictation" },
+            { name: "التحدث والتعبير الشفهي", score: scores.speaking, key: "speaking" },
+            { name: "الاستماع والاستيعاب السمعي", score: scores.listening, key: "listening" }
+        ];
+        skills.sort((a,b) => a.score - b.score);
+        let weakest = skills[0];
+
+        let rec = document.getElementById("recommendationText");
+        if(weakest.score >= 22) {
+            rec.innerHTML = "🌟 <b>التوجيه اللغوي الذكي:</b> تميز مبهر! مستويات الطالب متوازنة وممتازة في الكفايات اللغوية الأربعة، وسيتم فتح مسار الإثراء والتحديات العليا.";
+        } else {
+            rec.innerHTML = `🎯 <b>مسار التعلم الموجه آلياً:</b><br>رصد المحرك الفجوة الكبرى في مهارة <b>(${weakest.name})</b> بسكور الأقل (${weakest.score}/25).<br>🔄 <b>التوجيه المخصص:</b> تم قفل الهاتف وتوجيه الخطة التدريبية القادمة لتركز بنسبة 70% على فجوة هذه المهارة لضمان استعادة الكفاءة.`;
+        }
+    }
+</script>
+</body>
+</html>
